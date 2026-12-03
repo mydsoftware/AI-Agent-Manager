@@ -163,3 +163,14 @@ def test_candidate_count_is_limited(tmp_path):
         pass
     else:
         raise AssertionError("candidate count must be limited")
+
+
+def test_finalize_rejects_malformed_candidate_id(tmp_path):
+    service = RealEstatePosterService(client=FakeClient(), output_dir=tmp_path)
+    payload = {"property_type": "آپارتمان", "location": "نوفرهنگ", "headline": "فروش"}
+    try:
+        service.finalize_candidate("concept-../../../../", payload)
+    except PosterValidationError:
+        pass
+    else:
+        raise AssertionError("malformed candidate id must be rejected")

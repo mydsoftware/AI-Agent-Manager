@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import uuid
 from pathlib import Path
 from typing import Any
@@ -117,7 +118,7 @@ class RealEstatePosterService:
 
     def finalize_candidate(self, candidate_id: str, data: dict[str, Any]) -> dict[str, Any]:
         details = self.validate(data)
-        if not candidate_id.startswith("concept-") or len(candidate_id) != len("concept-") + 12:
+        if not re.fullmatch(r"concept-[a-f0-9]{12}", candidate_id):
             raise PosterValidationError("شناسه طرح انتخاب‌شده معتبر نیست.")
         source = self.output_dir / f"{candidate_id}.jpg"
         if not source.is_file():
