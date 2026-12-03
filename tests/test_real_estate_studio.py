@@ -134,3 +134,32 @@ def test_invalid_poster_request_is_rejected_before_job_creation(tmp_path):
     response = client.post("/api/real-estate-studio/posters", json={"headline": "test"})
     assert response.status_code == 400
     studio.shutdown()
+
+
+def test_generate_multiple_concepts_and_finalize_selected_one(tmp_path):
+    fake = FakeClient()
+    service = RealEstatePosterService(client=fake, output_dir=tmp_path)
+    payload = {
+        "property_type": "آپارتمان", "location": "نوفرهنگ", "headline": "آماده تحویل",
+        "scene": "living_room", "style": "modern",
+    }
+    result = service.generate_candidates(payload, count=3)
+    assert len(result["candidates"]) == 3
+    assert len({item["candidate_id"] for item in result["candidates"]}) == 3
+    for item in result["candidates"]:
+        assert (tmp_path / item["filename"]).is_file()
+    selected = result["candidates"][1]["candidate_id"]
+    poster = service.finalize_candidate(selected, payload)
+    assert poster["selected_candidate"] == selected
+    assert (tmp_path / poster["filename"]).is_file()
+
+
+def test_candidate_count_is_limited(tmp_path):
+    service = RealEstatePosterService(client=FakeClient(), output_dir=tmp_path)
+    payload = {"property_type": "آپارتمان", "location": "نوفرهنگ", "headline": "فروش"}
+    try:
+        service.generate_candidates(payload, count=9)
+    except PosterValidationError:
+        pass
+    else:
+        raise AssertionError("candidate count must be limited")

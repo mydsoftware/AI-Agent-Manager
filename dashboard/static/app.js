@@ -11,7 +11,38 @@ async function run(){const text=$('#requestInput').value.trim();if(!text)return;
 function show(d){$('#output').textContent=JSON.stringify(d.output??d,null,2);$('#sessionStatus').textContent=d.status||'نامشخص';$('#sessionState').textContent=d.status||'آماده';log(`Session ${sessionId}: ${d.status}`)}
 async function studioHealth(){try{const d=await api('/api/real-estate-studio/status');$('#studioStatus').textContent=d.available?'ComfyUI متصل':'ComfyUI در دسترس نیست';$('#studioStatus').className='badge '+(d.available?'good':'bad');}catch(e){$('#studioStatus').textContent='خطا در بررسی موتور تصویر';$('#studioStatus').className='badge bad'}}
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function generatePoster(){const btn=$('#posterBtn');const payload={property_type:$('#propertyType').value.trim(),location:$('#propertyLocation').value.trim(),headline:$('#propertyHeadline').value.trim(),details:$('#propertyDetails').value.trim(),price:$('#propertyPrice').value.trim(),brand:$('#propertyBrand').value.trim(),scene:$('#propertyScene').value,style:$('#propertyStyle').value};if(!payload.property_type||!payload.location||!payload.headline){$('#posterState').textContent='نوع ملک، محدوده و عنوان الزامی هستند.';return}btn.disabled=true;$('#posterState').textContent='در حال ثبت درخواست...';$('#posterResult').textContent='در صف تولید تصویر...';try{const created=await api('/api/real-estate-studio/posters',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});let job;for(let i=0;i<450;i++){await sleep(2000);job=await api(`/api/real-estate-studio/jobs/${created.job_id}`);$('#posterState').textContent=job.status==='processing'?'در حال تولید تصویر با GPU محلی...':job.status==='queued'?'در صف انتظار ComfyUI...':job.status;if(job.status==='completed'||job.status==='failed')break}if(job?.status==='completed'){const response=await fetch(job.result.url,{headers:headers()});if(!response.ok)throw new Error('دریافت فایل پوستر ناموفق بود.');const objectUrl=URL.createObjectURL(await response.blob());$('#posterResult').innerHTML=`<img class="poster-image" src="${objectUrl}" alt="پوستر تولیدشده ملک"><a class="primary download-link" href="${objectUrl}" download="real-estate-poster.jpg">دریافت پوستر</a>` ;$('#posterState').textContent='پوستر مفهومی با موفقیت تولید شد.';log('تولید پوستر املاک با موفقیت انجام شد.')}else if(job?.status==='failed'){throw new Error(job.error||'تولید پوستر ناموفق بود.')}else{throw new Error('زمان انتظار تولید پوستر به پایان رسید.')}}catch(e){$('#posterResult').textContent=`خطا: ${e.message}` ;$('#posterState').textContent='تولید ناموفق';log(`خطای استودیو املاک: ${e.message}`)}finally{btn.disabled=false}}
+let currentConceptPayload=null;
+async function generatePoster(){
+ const btn=$('#posterBtn');
+ const payload={property_type:$('#propertyType').value.trim(),location:$('#propertyLocation').value.trim(),headline:$('#propertyHeadline').value.trim(),details:$('#propertyDetails').value.trim(),price:$('#propertyPrice').value.trim(),brand:$('#propertyBrand').value.trim(),scene:$('#propertyScene').value,style:$('#propertyStyle').value};
+ if(!payload.property_type||!payload.location||!payload.headline){$('#posterState').textContent='نوع ملک، محدوده و عنوان الزامی هستند.';return}
+ currentConceptPayload=payload;btn.disabled=true;$('#posterState').textContent='در حال ثبت درخواست تولید سه طرح...';$('#posterResult').textContent='در صف تولید سه تصویر متفاوت...';
+ try{
+  const created=await api('/api/real-estate-studio/concepts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,count:3})});
+  let job;
+  for(let i=0;i<900;i++){await sleep(2000);job=await api(`/api/real-estate-studio/jobs/${created.job_id}`);$('#posterState').textContent=job.status==='processing'?'در حال تولید طرح‌ها به‌ترتیب با GPU محلی...':job.status==='queued'?'در صف انتظار ComfyUI...':job.status;if(job.status==='completed'||job.status==='failed')break}
+  if(job?.status==='failed')throw new Error(job.error||'تولید طرح‌ها ناموفق بود.');
+  if(job?.status!=='completed')throw new Error('زمان انتظار تولید طرح‌ها به پایان رسید.');
+  const cards=job.result.candidates.map((item,index)=>`<label class="concept-card"><input type="radio" name="conceptChoice" value="${item.candidate_id}" ${index===0?'checked':''}><img src="${item.url}" alt="طرح مفهومی ${index+1}"><span>طرح شماره ${index+1}</span></label>`).join('');
+  $('#posterResult').innerHTML=`<div class="concept-disclosure">${job.result.disclosure}</div><div class="concept-gallery">${cards}</div><button id="finalizePoster" class="primary">ساخت پوستر با طرح انتخاب‌شده</button>`;
+  $('#finalizePoster').onclick=finalizePoster;
+  $('#posterState').textContent='سه طرح آماده شد؛ یکی را انتخاب کن.';
+  log('سه تصویر مفهومی ملک تولید شد.');
+ }catch(e){$('#posterResult').textContent=`خطا: ${e.message}` ;$('#posterState').textContent='تولید ناموفق';log(`خطای استودیو املاک: ${e.message}`)}
+ finally{btn.disabled=false}
+}
+async function finalizePoster(){
+ const selected=document.querySelector('input[name="conceptChoice"]:checked');
+ if(!selected||!currentConceptPayload)return;
+ const btn=$('#finalizePoster');btn.disabled=true;$('#posterState').textContent='در حال ساخت پوستر نهایی...';
+ try{
+  const result=await api('/api/real-estate-studio/posters/from-concept',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...currentConceptPayload,candidate_id:selected.value})});
+  const response=await fetch(result.url,{headers:headers()});if(!response.ok)throw new Error('دریافت پوستر ناموفق بود.');
+  const objectUrl=URL.createObjectURL(await response.blob());
+  $('#posterResult').innerHTML=`<img class="poster-image" src="${objectUrl}" alt="پوستر نهایی ملک"><a class="primary download-link" href="${objectUrl}" download="real-estate-poster.jpg">دریافت پوستر نهایی</a><p class="concept-disclosure">${result.disclosure}</p>`;
+  $('#posterState').textContent='پوستر نهایی آماده شد.';log('پوستر نهایی از طرح انتخاب‌شده ساخته شد.');
+ }catch(e){$('#posterState').textContent=`خطا: ${e.message}`;btn.disabled=false}
+}
 document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));n.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.remove('active-view'));$('#'+n.dataset.view).classList.add('active-view');$('#viewTitle').textContent=n.textContent;if(n.dataset.view==='real-estate')studioHealth()});
 $('#runBtn').onclick=run;$('#refresh').onclick=()=>{health();agents();studioHealth()};
 $('#posterBtn').onclick=generatePoster;
