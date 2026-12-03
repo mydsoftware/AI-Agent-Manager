@@ -174,3 +174,21 @@ def test_finalize_rejects_malformed_candidate_id(tmp_path):
         pass
     else:
         raise AssertionError("malformed candidate id must be rejected")
+
+
+def test_concept_api_returns_gallery_and_finalizes_selected_image(tmp_path):
+    client, studio, _ = make_app(tmp_path)
+    payload = {
+        "property_type": "آپارتمان", "location": "نوفرهنگ", "headline": "آماده تحویل",
+        "scene": "living_room", "style": "modern",
+    }
+    created = client.post("/api/real-estate-studio/concepts", json={**payload, "count": 3})
+    assert created.status_code == 202
+    job = wait_job(client, created.get_json()["job_id"])
+    assert job["status"] == "completed"
+    assert len(job["result"]["candidates"]) == 3
+    chosen = job["result"]["candidates"][2]["candidate_id"]
+    finalized = client.post("/api/real-estate-studio/posters/from-concept", json={**payload, "candidate_id": chosen})
+    assert finalized.status_code == 201
+    assert finalized.get_json()["selected_candidate"] == chosen
+    studio.shutdown()
