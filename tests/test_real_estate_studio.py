@@ -70,19 +70,48 @@ def test_poster_validation_requires_core_fields(tmp_path):
         raise AssertionError("missing required poster fields must be rejected")
 
 
+def test_concept_image_scene_and_style_are_validated_and_used(tmp_path):
+    service = RealEstatePosterService(client=FakeClient(), output_dir=tmp_path)
+    details = service.validate({
+        "property_type": "آپارتمان", "location": "نوفرهنگ", "headline": "آماده تحویل",
+        "scene": "kitchen", "style": "luxury",
+    })
+    positive, negative = service.build_prompts(details)
+    assert details["image_mode"] == "conceptual"
+    assert "kitchen interior" in positive
+    assert "luxury high-end" in positive
+    assert "NOT a depiction" in positive
+    assert "watermark" in negative
+
+
+def test_invalid_scene_and_style_are_rejected(tmp_path):
+    service = RealEstatePosterService(client=FakeClient(), output_dir=tmp_path)
+    base = {"property_type": "آپارتمان", "location": "نوفرهنگ", "headline": "فروش"}
+    for payload in ({"scene": "pool"}, {"style": "cyberpunk"}):
+        try:
+            service.validate({**base, **payload})
+        except PosterValidationError:
+            continue
+        raise AssertionError("unsupported scene/style must be rejected")
+
+
 def test_poster_job_completes_and_serves_file(tmp_path):
     client, studio, fake = make_app(tmp_path)
     response = client.post("/api/real-estate-studio/posters", json={
         "property_type": "آپارتمان سه‌خوابه", "location": "نوفرهنگ",
         "headline": "آماده تحویل", "details": "خوش‌نقشه و نورگیر",
+        "scene": "living_room", "style": "modern",
     })
     assert response.status_code == 202
     job = wait_job(client, response.get_json()["job_id"])
     assert job["status"] == "completed"
+    assert job["result"]["image_mode"] == "conceptual"
+    assert "عکس واقعی این ملک نیست" in job["result"]["disclosure"]
     image_response = client.get(job["result"]["url"])
     assert image_response.status_code == 200
     assert image_response.data[:2] == b"\xff\xd8"
     assert fake.workflow["9"]["class_type"] == "SaveImage"
+    assert "living room interior" in fake.workflow["6"]["inputs"]["text"]
     studio.shutdown()
 
 

@@ -16,6 +16,21 @@ class PosterValidationError(ValueError):
     """ورودی پوستر ناقص یا نامعتبر است."""
 
 
+SCENES = {
+    "exterior": "building exterior facade and landscaped entrance",
+    "living_room": "elegant living room interior with realistic furniture",
+    "kitchen": "modern fully equipped kitchen interior",
+    "bedroom": "calm master bedroom interior",
+    "bathroom": "premium bathroom interior with stone and ceramic finishes",
+}
+STYLES = {
+    "modern": "contemporary modern architecture, clean lines",
+    "luxury": "luxury high-end interior design, premium natural materials",
+    "classic": "timeless classic architecture, refined details",
+    "minimal": "minimalist architecture, uncluttered composition",
+}
+
+
 def _rtl(value: str) -> str:
     try:
         import arabic_reshaper
@@ -26,7 +41,7 @@ def _rtl(value: str) -> str:
 
 
 class RealEstatePosterService:
-    """تولید پس‌زمینه با ComfyUI و ترکیب پوستر با Pillow."""
+    """تولید تصویر مفهومی ملک با ComfyUI و ترکیب پوستر با Pillow."""
 
     def __init__(self, client: ComfyUIClient | None = None, output_dir: str | Path | None = None) -> None:
         self.client = client or ComfyUIClient()
@@ -41,26 +56,49 @@ class RealEstatePosterService:
         for key in ("details", "price", "brand"):
             normalized[key] = str(data.get(key, "")).strip()
         normalized["brand"] = normalized["brand"] or "۲۴ ملک"
+        normalized["scene"] = str(data.get("scene", "living_room")).strip().lower()
+        normalized["style"] = str(data.get("style", "modern")).strip().lower()
+        # این نسخه فقط تصویر مفهومی از صفر می‌سازد؛ ورودی عکس واقعی هنوز پشتیبانی نمی‌شود.
+        normalized["image_mode"] = "conceptual"
+        if normalized["scene"] not in SCENES:
+            raise PosterValidationError("نوع فضای انتخاب‌شده معتبر نیست.")
+        if normalized["style"] not in STYLES:
+            raise PosterValidationError("سبک معماری انتخاب‌شده معتبر نیست.")
         for key, value in normalized.items():
             if len(value) > 180:
                 raise PosterValidationError(f"طول فیلد {key} بیش از حد مجاز است.")
         return normalized
 
+    def build_prompts(self, details: dict[str, str]) -> tuple[str, str]:
+        positive = (
+            "Photorealistic professional architectural photography for a real estate concept poster. "
+            "Create a plausible aspirational example, NOT a depiction of a verified existing property. "
+            f"{details['property_type']}, {SCENES[details['scene']]}, {STYLES[details['style']]}. "
+            "Iranian residential architecture, realistic construction proportions, physically plausible "
+            "windows and doors, premium natural daylight, detailed materials, balanced vertical portrait "
+            "composition, no typography, keep the lower quarter visually calm for graphic layout."
+        )
+        negative = (
+            "text, letters, watermark, logo, people, distorted architecture, warped windows, "
+            "extra doors, impossible geometry, low quality, cartoon, blurry, oversaturated"
+        )
+        return positive, negative
+
     def generate(self, data: dict[str, Any]) -> dict[str, Any]:
         details = self.validate(data)
-        positive = (
-            "Professional high-end real estate advertising photograph, "
-            f"{details['property_type']} interior architecture, elegant contemporary Iranian home, "
-            "realistic architectural photography, premium natural daylight, balanced composition, "
-            "subtle turquoise accents, uncluttered lower area reserved for typography, "
-            "photorealistic, detailed materials, vertical portrait composition"
-        )
-        negative = "text, letters, watermark, logo, people, distorted architecture, warped windows, extra doors, low quality, cartoon, blurry"
+        positive, negative = self.build_prompts(details)
         prompt_id = self.client.queue_prompt(build_poster_workflow(positive, negative))
         image_bytes, _ = self.client.wait_for_image(prompt_id)
         filename = f"poster-{uuid.uuid4().hex[:12]}.jpg"
         self._compose(image_bytes, details, self.output_dir / filename)
-        return {"filename": filename, "url": f"/api/real-estate-studio/files/{filename}", "prompt_id": prompt_id, "property": details}
+        return {
+            "filename": filename,
+            "url": f"/api/real-estate-studio/files/{filename}",
+            "prompt_id": prompt_id,
+            "property": details,
+            "image_mode": "conceptual",
+            "disclosure": "تصویر مفهومی تولیدشده با هوش مصنوعی؛ عکس واقعی این ملک نیست.",
+        }
 
     def _font(self, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
         for candidate in (
@@ -90,6 +128,10 @@ class RealEstatePosterService:
         draw = ImageDraw.Draw(overlay)
         draw.rounded_rectangle((38, 815, 1042, 1312), radius=34, fill=(7, 17, 31, 222))
         draw.rounded_rectangle((72, 850, 1008, 858), radius=4, fill=(71, 185, 212, 255))
+        # برچسب شفافیت در تمام خروجی‌های تصویرسازی‌شده درج می‌شود.
+        draw.rounded_rectangle((650, 48, 1010, 108), radius=18, fill=(7, 17, 31, 205))
+        draw.text((980, 63), _rtl("تصویر مفهومی هوش مصنوعی"), font=self._font(25),
+                  fill=(255, 255, 255, 255), anchor="ra")
         right = 980
 
         def write(text: str, y: int, size: int, color: tuple[int, int, int, int]) -> None:
