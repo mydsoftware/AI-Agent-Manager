@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flask import Blueprint, jsonify, send_from_directory
+from flask import Blueprint, jsonify, request, send_from_directory
 
 from real_estate_studio.poster_service import PosterValidationError
 from real_estate_studio.runtime import RealEstateStudioRuntime
@@ -18,16 +18,13 @@ def create_real_estate_studio_blueprint(runtime: RealEstateStudioRuntime | None 
 
     @api.post("/posters")
     def create_poster():
-        from flask import request
-
         payload = request.get_json(silent=True)
         if not isinstance(payload, dict):
             return jsonify({"error": "بدنه درخواست باید JSON باشد."}), 400
         try:
-            result = studio.create_poster(payload)
+            return jsonify(studio.create_poster(payload)), 202
         except PosterValidationError as error:
             return jsonify({"error": str(error)}), 400
-        return jsonify(result), 202
 
     @api.get("/jobs/<job_id>")
     def get_job(job_id: str):
@@ -40,7 +37,6 @@ def create_real_estate_studio_blueprint(runtime: RealEstateStudioRuntime | None 
     def get_file(filename: str):
         if not filename.startswith("poster-") or not filename.endswith(".jpg") or "/" in filename or "\\" in filename:
             return jsonify({"error": "نام فایل معتبر نیست."}), 400
-        output_dir = Path(studio.service.output_dir)
-        return send_from_directory(output_dir, filename, as_attachment=True)
+        return send_from_directory(Path(studio.service.output_dir), filename, as_attachment=True)
 
     return api
