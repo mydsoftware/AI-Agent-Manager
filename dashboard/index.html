@@ -14,6 +14,7 @@
       <button class="nav" data-view="agents">ایجنت‌ها</button>
       <button class="nav" data-view="sessions">Sessionها</button>
       <button class="nav" data-view="activity">فعالیت</button>
+      <button class="nav" data-view="real-estate">استودیوی املاک</button>
       <button class="nav" data-view="settings">تنظیمات</button>
     </nav>
     <div class="connection"><span id="healthDot" class="dot"></span><span id="healthText">در حال اتصال...</span></div>
@@ -31,6 +32,24 @@
     <section id="agents" class="view"><div class="panel"><div class="panel-head"><div><h3>Agent Registry</h3><p>کنترل وضعیت ایجنت‌های متصل به Manager</p></div></div><div id="agentsList" class="agent-list"></div></div></section>
     <section id="sessions" class="view"><div class="panel"><div class="panel-head"><div><h3>Sessionها</h3><p>Session فعلی داشبورد و وضعیت اجرای آن</p></div></div><div class="session-card"><span>Session ID</span><code id="sessionId">—</code><span>وضعیت</span><strong id="sessionStatus">آماده</strong></div></div></section>
     <section id="activity" class="view"><div class="panel"><div class="panel-head"><h3>Activity</h3></div><div id="activityList" class="activity-list"><div class="empty">هنوز فعالیتی ثبت نشده است.</div></div></div></section>
+    <section id="real-estate" class="view">
+      <div class="panel">
+        <div class="panel-head"><div><h3>تولید پوستر ملک با هوش مصنوعی</h3><p>حتی بدون عکس واقعی؛ تصویر معماری از صفر و با موتور محلی ساخته می‌شود.</p></div><span id="studioStatus" class="badge">در حال بررسی موتور تصویر</span></div>
+        <div class="studio-grid">
+          <label class="field"><span>نوع ملک</span><input id="propertyType" value="آپارتمان سه‌خوابه" maxlength="180"></label>
+          <label class="field"><span>محدوده</span><input id="propertyLocation" placeholder="مثلاً نوفرهنگ" maxlength="180"></label>
+          <label class="field"><span>عنوان پوستر</span><input id="propertyHeadline" placeholder="مثلاً آماده تحویل" maxlength="180"></label>
+          <label class="field"><span>نوع تصویر</span><select id="propertyScene"><option value="exterior">نمای بیرونی ساختمان</option><option value="living_room" selected>پذیرایی</option><option value="kitchen">آشپزخانه</option><option value="bedroom">اتاق خواب</option><option value="bathroom">سرویس و حمام</option></select></label>
+          <label class="field"><span>سبک معماری</span><select id="propertyStyle"><option value="modern" selected>مدرن</option><option value="luxury">لوکس</option><option value="classic">کلاسیک</option><option value="minimal">مینیمال</option></select></label>
+          <label class="field"><span>جزئیات</span><input id="propertyDetails" placeholder="ویژگی‌های واقعی ملک"></label>
+          <label class="field"><span>قیمت</span><input id="propertyPrice" placeholder="اختیاری"></label>
+          <label class="field"><span>نام برند</span><input id="propertyBrand" value="۲۴ ملک"></label>
+        </div>
+        <p class="disclosure">توجه: تصویر تولیدشده مفهومی است و عکس واقعی همین واحد نیست. این موضوع روی پوستر نیز درج می‌شود.</p>
+        <div class="actions"><button id="posterBtn" class="primary">تولید پوستر</button><span id="posterState"></span></div>
+        <div id="posterResult" class="poster-result">پس از تولید، پیش‌نمایش و دریافت فایل در این قسمت نمایش داده می‌شود.</div>
+      </div>
+    </section>
     <section id="settings" class="view"><div class="panel"><div class="panel-head"><div><h3>تنظیمات اتصال</h3><p>اگر API با AI_AGENT_MANAGER_API_KEY محافظت شده است، کلید فقط در مرورگر فعلی نگهداری می‌شود.</p></div></div><label class="field"><span>API Key</span><input id="apiKey" type="password" autocomplete="off" placeholder="X-API-Key"></label><div class="actions"><button id="saveKey" class="primary">ذخیره کلید</button><button id="clearKey" class="ghost">پاک کردن</button><span id="keyState"></span></div></div></section>
   </main>
   <script src="/dashboard/static/app.js"></script>
