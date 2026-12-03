@@ -9,7 +9,7 @@ from .poster_service import RealEstatePosterService
 
 
 class RealEstateStudioRuntime:
-    """مدیریت Jobهای تولید پوستر به‌صورت غیرهمزمان."""
+    """مدیریت Jobهای غیرهمزمان تولید طرح و پوستر."""
 
     def __init__(self, service: RealEstatePosterService | None = None) -> None:
         self.service = service or RealEstatePosterService()
@@ -18,24 +18,36 @@ class RealEstateStudioRuntime:
         self._lock = threading.Lock()
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="real-estate-studio")
 
-    def create_poster(self, payload: dict[str, Any]) -> dict[str, Any]:
-        self.service.validate(payload)
+    def _submit(self, kind: str, payload: dict[str, Any], worker, **kwargs) -> dict[str, Any]:
         job_id = uuid.uuid4().hex
         with self._lock:
-            self._jobs[job_id] = {"job_id": job_id, "status": "queued", "result": None, "error": None}
-        self._executor.submit(self._run_job, job_id, dict(payload))
-        return {"job_id": job_id, "status": "queued"}
+            self._jobs[job_id] = {"job_id": job_id, "kind": kind, "status": "queued", "result": None, "error": None}
+        self._executor.submit(self._run_job, job_id, worker, payload, kwargs)
+        return {"job_id": job_id, "status": "queued", "kind": kind}
 
-    def _run_job(self, job_id: str, payload: dict[str, Any]) -> None:
+    def create_concepts(self, payload: dict[str, Any], count: int = 3) -> dict[str, Any]:
+        self.service.validate(payload)
+        if not 2 <= count <= 4:
+            raise ValueError("تعداد طرح‌ها باید بین ۲ تا ۴ باشد.")
+        return self._submit("concepts", dict(payload), self.service.generate_candidates, count=count)
+
+    def create_poster(self, payload: dict[str, Any]) -> dict[str, Any]:
+        self.service.validate(payload)
+        return self._submit("poster", dict(payload), self.service.generate)
+
+    def _run_job(self, job_id: str, worker, payload: dict[str, Any], kwargs: dict[str, Any]) -> None:
         with self._lock:
             self._jobs[job_id]["status"] = "processing"
         try:
-            result = self.service.generate(payload)
+            result = worker(payload, **kwargs)
             with self._lock:
                 self._jobs[job_id].update(status="completed", result=result)
         except Exception as error:
             with self._lock:
                 self._jobs[job_id].update(status="failed", error=str(error))
+
+    def finalize_candidate(self, candidate_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        return self.service.finalize_candidate(candidate_id, payload)
 
     def get_job(self, job_id: str) -> dict[str, Any] | None:
         with self._lock:
