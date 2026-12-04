@@ -68,7 +68,7 @@ async function editRealPhoto(){
  }catch(e){$('#photoEditState').textContent='خطا: '+e.message;log('خطای ویرایش عکس: '+e.message)}
  finally{btn.disabled=false}
 }
-let maskCanvas=null,maskContext=null,painting=false,maskDirty=false;
+let maskCanvas=null,maskContext=null,painting=false,maskDirty=false,maskTool='brush';
 function setupMaskCanvas(){
  const file=$('#realPhotoFile').files[0];if(!file)return;
  const image=new Image();
@@ -78,7 +78,8 @@ function setupMaskCanvas(){
   maskCanvas.style.backgroundImage='url("'+URL.createObjectURL(file)+'")';
   maskCanvas.style.backgroundSize='100% 100%';maskCanvas.style.backgroundRepeat='no-repeat';
   maskContext.lineCap='round';maskContext.lineJoin='round';maskContext.strokeStyle='rgba(255,35,65,0.78)';
-  maskContext.lineWidth=Math.max(18,Math.round(image.naturalWidth*0.035));
+  maskContext.lineWidth=Math.max(6,Math.round(image.naturalWidth*Number($('#maskBrushSize').value)));
+  maskContext.globalCompositeOperation='source-over';
  };
  image.src=URL.createObjectURL(file);
 }
@@ -96,13 +97,24 @@ $('#realPhotoFile').onchange=()=>{
  $('#'+input).oninput=()=>$('#'+out).textContent=Number($('#'+input).value).toFixed(2);
 });
 $('#editRealPhotoBtn').onclick=editRealPhoto;
+function applyMaskTool(){
+ if(!maskContext)return;
+ maskContext.globalCompositeOperation=maskTool==='erase'?'destination-out':'source-over';
+ maskContext.strokeStyle='rgba(255,35,65,0.78)';
+ maskContext.lineWidth=Math.max(6,Math.round(maskCanvas.width*Number($('#maskBrushSize').value)));
+ $('#maskBrushBtn').classList.toggle('on',maskTool==='brush');
+ $('#maskEraserBtn').classList.toggle('on',maskTool==='erase');
+}
+$('#maskBrushBtn').onclick=()=>{maskTool='brush';applyMaskTool()};
+$('#maskEraserBtn').onclick=()=>{maskTool='erase';applyMaskTool()};
+$('#maskBrushSize').oninput=applyMaskTool;
 $('#maskCanvas').addEventListener('pointerdown',e=>{
- if(!maskContext)return;painting=true;maskCanvas.setPointerCapture(e.pointerId);
+ if(!maskContext)return;painting=true;maskCanvas.setPointerCapture(e.pointerId);applyMaskTool();
  const p=maskPoint(e);maskContext.beginPath();maskContext.moveTo(p.x,p.y);maskContext.lineTo(p.x+0.1,p.y+0.1);maskContext.stroke();maskDirty=true;
 });
 $('#maskCanvas').addEventListener('pointermove',e=>{if(!painting)return;const p=maskPoint(e);maskContext.lineTo(p.x,p.y);maskContext.stroke()});
-['pointerup','pointercancel','lostpointercapture'].forEach(name=>$('#maskCanvas').addEventListener(name,()=>painting=false));
-$('#clearMaskBtn').onclick=()=>{if(maskContext){maskContext.clearRect(0,0,maskCanvas.width,maskCanvas.height);maskDirty=false}};
+['pointerup','pointercancel','lostpointercapture'].forEach(name=>$('#maskCanvas').addEventListener(name,()=>{painting=false;if(maskContext)maskContext.globalCompositeOperation='source-over'}));
+$('#clearMaskBtn').onclick=()=>{if(maskContext){maskContext.clearRect(0,0,maskCanvas.width,maskCanvas.height);maskDirty=false;maskContext.globalCompositeOperation='source-over'}};
 async function runInpaint(){
  const file=$('#realPhotoFile').files[0],prompt=$('#inpaintPrompt').value.trim();
  if(!file||!maskCanvas||!maskDirty){$('#inpaintState').textContent='عکس را انتخاب و ناحیه موردنظر را با قلم مشخص کن.';return}
