@@ -67,4 +67,6 @@ def test_real_estate_studio_exposes_virtual_staging_controls():
     assert 'id="stagingTreatment"' in page
     assert 'id="maskEraserBtn"' in page
     assert "/api/real-estate-studio/photos/virtual-staging" in script
+    assert "result.label" in script
+    assert "globalCompositeOperation='destination-out'" in script
     assert "staging-compare" in styles
