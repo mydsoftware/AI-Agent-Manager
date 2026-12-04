@@ -76,3 +76,8 @@ CI / Review / Security / Repair
   ↓
 SEO → Content → Leads → Marketing → Sales → Analytics
 ```
+
+
+## استودیوی هوش مصنوعی املاک
+ماژول مستقل تولید پوستر مفهومی، اصلاح عکس واقعی، حذف/جایگزینی ناحیه‌ای و Virtual Staging با ComfyUI محلی.
+راهنمای راه‌اندازی و API: [docs/REAL_ESTATE_AI_STUDIO.md](docs/REAL_ESTATE_AI_STUDIO.md)
