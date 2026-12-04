@@ -17,7 +17,7 @@ def build_inpaint_workflow(image_name: str, mask_name: str, prompt: str, *,
             "pixels": ["10", 0], "vae": ["4", 2], "mask": ["11", 1], "grow_mask_by": 6}},
         "3": {"class_type": "KSampler", "inputs": {
             "seed": seed if seed is not None else random.randint(1, 2**31 - 1),
-            "steps": 20, "cfg": 6.0, "sampler_name": "dpmpp_2m", "scheduler": "karras",
+            "steps": 18, "cfg": 6.0, "sampler_name": "dpmpp_2m", "scheduler": "karras",
             "denoise": denoise, "model": ["4", 0], "positive": ["6", 0],
             "negative": ["7", 0], "latent_image": ["12", 0]}},
         "8": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["4", 2]}},

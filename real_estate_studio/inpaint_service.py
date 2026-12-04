@@ -10,7 +10,7 @@ from .photo_editor import PhotoEditValidationError
 class RealEstateInpaintService:
     """حذف/جایگزینی محدود به ناحیه ماسک‌شده با ComfyUI محلی."""
     MAX_BYTES = 12 * 1024 * 1024
-    MAX_SIDE = 768
+    MAX_SIDE = 512
     def __init__(self, client: ComfyUIClient, output_dir: str | Path) -> None:
         self.client, self.output_dir = client, Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)

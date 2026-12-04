@@ -15,7 +15,7 @@
 4. ComfyUI و Workflow مبتنی بر VAEEncodeForInpaint فقط ناحیه ماسک‌شده را بازسازی می‌کنند.
 5. نتیجه به‌صورت تصویر ویرایش‌شده و با هشدار نیاز به بازبینی ارائه می‌شود.
 
-برای محدودکردن مصرف VRAM، پردازش inpainting در حداکثر ضلع ۷۶۸ پیکسل انجام و سپس به اندازه اصلی برگردانده می‌شود. کارها ترتیبی اجرا می‌شوند. برای کیفیت بهتر، یک checkpoint سازگار با inpainting از SD 1.5 را در متغیر COMFYUI_INPAINT_CHECKPOINT معرفی کنید؛ در غیر این صورت مقدار COMFYUI_CHECKPOINT استفاده می‌شود.
+برای محدودکردن مصرف VRAM، پردازش inpainting در حداکثر ضلع ۵۱۲ پیکسل انجام و سپس به اندازه اصلی برگردانده می‌شود. کارها ترتیبی اجرا می‌شوند. برای کیفیت بهتر، یک checkpoint سازگار با inpainting از SD 1.5 را در متغیر COMFYUI_INPAINT_CHECKPOINT معرفی کنید؛ در غیر این صورت مقدار COMFYUI_CHECKPOINT استفاده می‌شود.
 
 API:
 - POST /api/real-estate-studio/photos/edit اصلاح غیرمولد عکس
