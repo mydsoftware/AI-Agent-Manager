@@ -35,6 +35,11 @@ class RealEstateStudioRuntime:
         payload = {"image_bytes": image_bytes, "mask_bytes": mask_bytes, "prompt": prompt, "strength": strength}
         return self._submit("inpaint", payload, self.inpaint_service.inpaint)
 
+    def create_virtual_staging(self, image_bytes: bytes, mask_bytes: bytes, prompt: str, strength: float = 0.78) -> dict[str, Any]:
+        payload = {"image_bytes": image_bytes, "mask_bytes": mask_bytes, "prompt": prompt,
+                   "strength": strength, "mode": "virtual_staging"}
+        return self._submit("virtual_staging", payload, self.inpaint_service.inpaint)
+
     def _run_job(self, job_id: str, worker, payload: dict[str, Any], kwargs: dict[str, Any]) -> None:
         with self._lock: self._jobs[job_id]["status"] = "processing"
         try:
