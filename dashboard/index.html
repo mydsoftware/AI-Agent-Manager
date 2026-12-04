@@ -49,6 +49,20 @@
         <div class="actions"><button id="posterBtn" class="primary">تولید ۳ طرح مفهومی</button><span id="posterState"></span></div>
         <div id="posterResult" class="poster-result">پس از تولید، پیش‌نمایش و دریافت فایل در این قسمت نمایش داده می‌شود.</div>
       </div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>ویرایش عکس واقعی ملک</h3><p>اصلاح نور، رنگ، وضوح و اندازه؛ بدون تغییر در ساختار ملک</p></div><span class="badge">REAL PHOTO</span></div>
+        <label class="field"><span>انتخاب عکس واقعی ملک (JPG / PNG / WebP، حداکثر ۱۲ مگابایت)</span><input id="realPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="photo-editor-grid">
+          <label class="field"><span>روشنایی <output id="brightnessValue">1.00</output></span><input id="photoBrightness" type="range" min="0.7" max="1.35" step="0.05" value="1"></label>
+          <label class="field"><span>کنتراست <output id="contrastValue">1.00</output></span><input id="photoContrast" type="range" min="0.7" max="1.35" step="0.05" value="1"></label>
+          <label class="field"><span>اشباع رنگ <output id="colorValue">1.00</output></span><input id="photoColor" type="range" min="0" max="1.3" step="0.05" value="1"></label>
+          <label class="field"><span>وضوح <output id="sharpnessValue">1.00</output></span><input id="photoSharpness" type="range" min="0.7" max="1.8" step="0.1" value="1"></label>
+          <label class="field"><span>افزایش ابعاد</span><select id="photoUpscale"><option value="1">بدون بزرگ‌نمایی</option><option value="2">۲ برابر</option></select></label>
+        </div>
+        <div class="photo-preview-grid"><div><span>عکس ورودی</span><img id="realPhotoPreview" alt="پیش‌نمایش عکس اصلی"></div><div><span>خروجی ویرایش‌شده</span><div id="editedPhotoResult" class="photo-result">پس از ویرایش، نتیجه اینجا نمایش داده می‌شود.</div></div></div>
+        <p class="disclosure">ویرایش فعلی غیرمولد است؛ پنجره‌ها، درها، دیوارها و چیدمان بازسازی یا جابه‌جا نمی‌شوند. حذف اشیا در مرحله بعد با ابزار ماسک و inpainting اضافه خواهد شد.</p>
+        <div class="actions"><button id="editRealPhotoBtn" class="primary">ویرایش عکس واقعی</button><span id="photoEditState"></span></div>
+      </div>
     </section>
     <section id="settings" class="view"><div class="panel"><div class="panel-head"><div><h3>تنظیمات اتصال</h3><p>اگر API با AI_AGENT_MANAGER_API_KEY محافظت شده است، کلید فقط در مرورگر فعلی نگهداری می‌شود.</p></div></div><label class="field"><span>API Key</span><input id="apiKey" type="password" autocomplete="off" placeholder="X-API-Key"></label><div class="actions"><button id="saveKey" class="primary">ذخیره کلید</button><button id="clearKey" class="ghost">پاک کردن</button><span id="keyState"></span></div></div></section>
   </main>
