@@ -31,6 +31,10 @@ def test_inpaint_builds_mask_workflow_and_returns_disclosure(tmp_path):
     assert len(client.uploads)==2
     assert client.workflow["12"]["class_type"]=="VAEEncodeForInpaint"
     assert (tmp_path/result["filename"]).exists()
+    assert result["filename"].endswith(".png")
+    final_image = Image.open(tmp_path/result["filename"]).convert("RGB")
+    assert final_image.getpixel((2, 2)) == (90, 100, 110)
+    assert final_image.getpixel((20, 20)) == (120, 130, 140)
     uploaded_mask=Image.open(io.BytesIO(client.uploads[1][0])).convert("RGBA")
     assert uploaded_mask.getpixel((20,20))[3] == 0
     assert uploaded_mask.getpixel((2,2))[3] == 255
