@@ -70,4 +70,4 @@ API:
 - ضلع پردازش inpainting حداکثر ۵۱۲ پیکسل است؛ خروجی به ابعاد اصلی برگردانده می‌شود.
 - اجرای موفق CI به‌معنی آزمایش GPU محلی نیست؛ اولین تولید واقعی باید روی سیستم مقصد انجام و کیفیت آن بررسی شود.
 
-- راه‌انداز Windows: از PowerShell در ریشه پروژه اجرا کنید: `$env:COMFYUI_DIR="D:\\AI\\ComfyUI"; .\\scripts\\start_real_estate_studio.ps1`. در صورت فعال بودن `.venv` از Python همان محیط استفاده می‌کند و در صورت نیاز ComfyUI را با `--lowvram` اجرا می‌کند.
+- راه‌انداز Windows: از PowerShell در ریشه پروژه اجرا کنید: `$env:COMFYUI_DIR="D:\AI\ComfyUI"; .\scripts\start_real_estate_studio.ps1`. در صورت فعال بودن `.venv` از Python همان محیط استفاده می‌کند و در صورت نیاز ComfyUI را با `--lowvram` اجرا می‌کند.
