@@ -52,6 +52,10 @@
       <div class="panel">
         <div class="panel-head"><div><h3>ویرایش عکس واقعی ملک</h3><p>اصلاح نور، رنگ، وضوح و اندازه؛ بدون تغییر در ساختار ملک</p></div><span class="badge">REAL PHOTO</span></div>
         <label class="field"><span>انتخاب عکس واقعی ملک (JPG / PNG / WebP، حداکثر ۱۲ مگابایت)</span><input id="realPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="mask-editor"><div class="mask-toolbar"><strong>حذف یا جایگزینی اشیا</strong><span>روی عکس بکش تا ناحیه موردنظر قرمز شود</span><button id="clearMaskBtn" class="ghost" type="button">پاک‌کردن ماسک</button></div><div class="mask-stage"><canvas id="maskCanvas" aria-label="قلم انتخاب ناحیه حذف"></canvas></div>
+        <label class="field"><span>توضیح چیزی که باید جایگزین شود</span><input id="inpaintPrompt" maxlength="500" placeholder="مثلاً: کف‌پوش پارکت طبیعی هماهنگ با نور اتاق"></label>
+        <label class="field"><span>شدت بازسازی</span><input id="inpaintStrength" type="range" min="0.45" max="0.95" step="0.05" value="0.82"></label>
+        <div class="actions"><button id="inpaintBtn" class="primary" type="button">بازسازی ناحیه انتخاب‌شده با AI</button><span id="inpaintState"></span></div></div>
         <div class="photo-editor-grid">
           <label class="field"><span>روشنایی <output id="brightnessValue">1.00</output></span><input id="photoBrightness" type="range" min="0.7" max="1.35" step="0.05" value="1"></label>
           <label class="field"><span>کنتراست <output id="contrastValue">1.00</output></span><input id="photoContrast" type="range" min="0.7" max="1.35" step="0.05" value="1"></label>

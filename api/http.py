@@ -18,7 +18,7 @@ def create_app(team_api: AgentTeamAPI | None = None, runtime: ManagerRuntime | N
                real_estate_studio: RealEstateStudioRuntime | None = None) -> Flask:
     """برنامه HTTP مدیریتی را با داشبورد و APIهای واقعی می‌سازد."""
     app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = int(os.getenv("AI_AGENT_MANAGER_MAX_BODY_BYTES", str(16 * 1024 * 1024)))
+    app.config["MAX_CONTENT_LENGTH"] = int(os.getenv("AI_AGENT_MANAGER_MAX_BODY_BYTES", str(26 * 1024 * 1024)))
     manager_runtime = runtime or ManagerRuntime()
     manager_team_api = team_api or AgentTeamAPI(manager_runtime.agent_team, manager_runtime.registry_manager)
     user_runtime = session_runtime or SessionRuntime(runtime=manager_runtime)
