@@ -4,6 +4,7 @@ from flask import Blueprint, jsonify, request, send_from_directory
 from real_estate_studio.photo_editor import PhotoEditValidationError, RealEstatePhotoEditor
 from real_estate_studio.poster_service import PosterValidationError
 from real_estate_studio.runtime import RealEstateStudioRuntime
+from real_estate_studio.virtual_staging import build_staging_prompt
 
 def create_real_estate_studio_blueprint(runtime: RealEstateStudioRuntime | None = None) -> Blueprint:
     studio = runtime or RealEstateStudioRuntime()
@@ -59,6 +60,20 @@ def create_real_estate_studio_blueprint(runtime: RealEstateStudioRuntime | None 
         except (PhotoEditValidationError, ValueError) as error:
             return jsonify({"error": str(error)}), 400
 
+    @api.post("/photos/virtual-staging")
+    def virtual_staging():
+        uploaded, mask = request.files.get("image"), request.files.get("mask")
+        if uploaded is None or mask is None:
+            return jsonify({"error": "عکس و ماسک ناحیه چیدمان هر دو الزامی هستند."}), 400
+        try:
+            prompt = build_staging_prompt(request.form.get("scene", "living_room"),
+                request.form.get("style", "modern"), request.form.get("details", ""))
+            result = studio.create_virtual_staging(uploaded.read(12 * 1024 * 1024 + 1),
+                mask.read(12 * 1024 * 1024 + 1), prompt, request.form.get("strength", "0.78"))
+            return jsonify(result), 202
+        except (PhotoEditValidationError, ValueError) as error:
+            return jsonify({"error": str(error)}), 400
+
     @api.get("/jobs/<job_id>")
     def get_job(job_id: str):
         result = studio.get_job(job_id)
@@ -66,7 +81,7 @@ def create_real_estate_studio_blueprint(runtime: RealEstateStudioRuntime | None 
         return jsonify(result)
     @api.get("/files/<filename>")
     def get_file(filename: str):
-        valid_prefix = filename.startswith(("poster-", "concept-", "edited-", "inpaint-"))
+        valid_prefix = filename.startswith(("poster-", "concept-", "edited-", "inpaint-", "staging-"))
         if not valid_prefix or not filename.endswith(".jpg") or "/" in filename or "\\\\" in filename:
             return jsonify({"error": "نام فایل معتبر نیست."}), 400
         return send_from_directory(Path(studio.service.output_dir), filename, as_attachment=False)
