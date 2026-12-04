@@ -159,7 +159,7 @@ async function runVirtualStaging(){
   const result=job.result,response=await fetch(result.url,{headers:headers()});if(!response.ok)throw new Error('دریافت تصویر خروجی ناموفق بود.');
   const url=URL.createObjectURL(await response.blob());
   $('#stagingBefore').src=URL.createObjectURL(file);
-  $('#stagingAfter').innerHTML='<img class="photo-result-image" src="'+url+'" alt="دکوراسیون پیشنهادی هوش مصنوعی"><a class="primary download-link" href="'+url+'" download="virtual-staging.png">دریافت تصویر چیدمان مجازی</a><p>'+result.disclosure+'</p>';
+  $('#stagingAfter').innerHTML='<img class="photo-result-image" src="'+url+'" alt="دکوراسیون پیشنهادی هوش مصنوعی"><a class="primary download-link" href="'+url+'" download="virtual-staging.png">دریافت تصویر چیدمان مجازی</a><p><strong>'+result.label+'</strong></p><p>'+result.disclosure+'</p>';
   $('#virtualStagingState').textContent='چیدمان مجازی آماده شد؛ قبل و بعد را مقایسه کن.';
   log('چیدمان مجازی با برچسب پیشنهاد هوش مصنوعی تولید شد.');
  }catch(e){$('#virtualStagingState').textContent='خطا: '+e.message;log('خطای Virtual Staging: '+e.message)}
