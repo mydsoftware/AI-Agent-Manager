@@ -126,3 +126,31 @@ async function runInpaint(){
  finally{btn.disabled=false}
 }
 $('#inpaintBtn').onclick=runInpaint;
+
+
+// Virtual Staging: استفاده مجدد از عکس و ماسک مشترک و مقایسه قبل/بعد
+async function runVirtualStaging(){
+ const file=$('#realPhotoFile').files[0];
+ if(!file||!maskCanvas||!maskDirty){$('#virtualStagingState').textContent='ابتدا عکس را انتخاب و محدوده چیدمان را با قلم مشخص کن.';return}
+ const btn=$('#virtualStagingBtn');btn.disabled=true;$('#virtualStagingState').textContent='در حال ساخت چیدمان پیشنهادی...';
+ try{
+  const maskBlob=await new Promise(resolve=>maskCanvas.toBlob(resolve,'image/png'));
+  if(!maskBlob)throw new Error('ساخت ماسک ناموفق بود.');
+  const form=new FormData();form.append('image',file);form.append('mask',maskBlob,'staging-mask.png');
+  form.append('scene',$('#stagingScene').value);form.append('style',$('#stagingStyle').value);
+  form.append('details',$('#stagingDetails').value);form.append('strength',$('#stagingStrength').value);
+  const created=await api('/api/real-estate-studio/photos/virtual-staging',{method:'POST',body:form});
+  let job;
+  for(let i=0;i<900;i++){await sleep(2000);job=await api('/api/real-estate-studio/jobs/'+created.job_id);$('#virtualStagingState').textContent=job.status==='processing'?'در حال چیدمان مجازی روی GPU محلی...':job.status;if(job.status==='completed'||job.status==='failed')break}
+  if(job.status==='failed')throw new Error(job.error||'چیدمان مجازی ناموفق بود.');
+  if(job.status!=='completed')throw new Error('زمان انتظار چیدمان به پایان رسید.');
+  const result=job.result,response=await fetch(result.url,{headers:headers()});if(!response.ok)throw new Error('دریافت تصویر خروجی ناموفق بود.');
+  const url=URL.createObjectURL(await response.blob());
+  $('#stagingBefore').src=URL.createObjectURL(file);
+  $('#stagingAfter').innerHTML='<img class="photo-result-image" src="'+url+'" alt="دکوراسیون پیشنهادی هوش مصنوعی"><a class="primary download-link" href="'+url+'" download="virtual-staging.jpg">دریافت تصویر چیدمان مجازی</a><p>'+result.disclosure+'</p>';
+  $('#virtualStagingState').textContent='چیدمان مجازی آماده شد؛ قبل و بعد را مقایسه کن.';
+  log('چیدمان مجازی با برچسب پیشنهاد هوش مصنوعی تولید شد.');
+ }catch(e){$('#virtualStagingState').textContent='خطا: '+e.message;log('خطای Virtual Staging: '+e.message)}
+ finally{btn.disabled=false}
+}
+$('#virtualStagingBtn').onclick=runVirtualStaging;
