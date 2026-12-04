@@ -68,6 +68,18 @@
         <div class="actions"><button id="editRealPhotoBtn" class="primary">ویرایش عکس واقعی</button><span id="photoEditState"></span></div>
       </div>
     </section>
+      <div class="panel" id="virtualStagingPanel">
+        <div class="panel-head"><div><h3>چیدمان مجازی و دکوراسیون پیشنهادی</h3><p>مبلمان و دکور را فقط در ناحیه‌ای که با قلم مشخص می‌کنی اضافه کن.</p></div><span class="badge">VIRTUAL STAGING</span></div>
+        <div class="studio-grid">
+          <label class="field"><span>نوع فضا</span><select id="stagingScene"><option value="living_room">پذیرایی و نشیمن</option><option value="bedroom">اتاق خواب</option><option value="dining">فضای غذاخوری</option><option value="kitchen">آشپزخانه</option></select></label>
+          <label class="field"><span>سبک دکوراسیون</span><select id="stagingStyle"><option value="modern">مدرن</option><option value="minimal">مینیمال</option><option value="classic">کلاسیک</option><option value="neoclassical">نئوکلاسیک</option><option value="luxury">لوکس</option></select></label>
+          <label class="field"><span>جزئیات تکمیلی (اختیاری)</span><input id="stagingDetails" maxlength="250" placeholder="مثلاً مبلمان کرم، چوب گردویی و نور گرم"></label>
+          <label class="field"><span>شدت تغییر</span><input id="stagingStrength" type="range" min="0.45" max="0.9" step="0.05" value="0.78"></label>
+        </div>
+        <p class="disclosure">ابتدا عکس را در بخش «ویرایش عکس واقعی» انتخاب کن و با همان قلم، فضای خالی موردنظر را مشخص کن. هوش مصنوعی تلاش می‌کند معماری و زاویه دوربین را حفظ کند؛ نتیجه یک پیشنهاد دکوراسیون است، نه وضعیت واقعی ملک.</p>
+        <div class="actions"><button id="virtualStagingBtn" class="primary" type="button">اجرای چیدمان مجازی</button><span id="virtualStagingState"></span></div>
+        <div id="stagingCompare" class="staging-compare"><div><strong>قبل</strong><img id="stagingBefore" alt="عکس اصلی"></div><div><strong>بعد</strong><div id="stagingAfter" class="photo-result">پس از تولید، تصویر پیشنهادی اینجا نمایش داده می‌شود.</div></div></div>
+      </div>
     <section id="settings" class="view"><div class="panel"><div class="panel-head"><div><h3>تنظیمات اتصال</h3><p>اگر API با AI_AGENT_MANAGER_API_KEY محافظت شده است، کلید فقط در مرورگر فعلی نگهداری می‌شود.</p></div></div><label class="field"><span>API Key</span><input id="apiKey" type="password" autocomplete="off" placeholder="X-API-Key"></label><div class="actions"><button id="saveKey" class="primary">ذخیره کلید</button><button id="clearKey" class="ghost">پاک کردن</button><span id="keyState"></span></div></div></section>
   </main>
   <script src="/dashboard/static/app.js"></script>
