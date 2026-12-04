@@ -23,3 +23,17 @@ def test_staging_prompt_rejects_invalid_values(scene, style, details):
 def test_staging_negative_prompt_discourages_architecture_changes():
     assert "changed architecture" in NEGATIVE_PROMPT
     assert "altered windows" in NEGATIVE_PROMPT
+
+@pytest.mark.parametrize("treatment,expected", [
+    ("furnish", "sofa"), ("wall_color", "Recolor"),
+    ("flooring", "floor finish"), ("lighting", "lighting elements"),
+    ("materials", "surface material"),
+])
+def test_staging_surface_treatments(treatment, expected):
+    prompt = build_staging_prompt("living_room", "modern", "warm beige", treatment)
+    assert expected.lower() in prompt.lower()
+    assert "Only edit the user-painted mask" in prompt
+
+def test_staging_rejects_unknown_treatment():
+    with pytest.raises(ValueError):
+        build_staging_prompt("living_room", "modern", "", "unknown")
