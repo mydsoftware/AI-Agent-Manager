@@ -54,3 +54,17 @@ def test_default_app_factory_is_constructible():
     response = client.get("/")
     assert response.status_code == 200
     assert "AI-Agent-Manager" in response.get_data(as_text=True)
+
+
+def test_real_estate_studio_exposes_virtual_staging_controls():
+    app = create_app(FakeTeamAPI(), runtime=FakeRuntime())
+    app.config["TESTING"] = True
+    client = app.test_client()
+    page = client.get("/").get_data(as_text=True)
+    script = client.get("/dashboard/static/app.js").get_data(as_text=True)
+    styles = client.get("/dashboard/static/app.css").get_data(as_text=True)
+    assert 'id="virtualStagingPanel"' in page
+    assert 'id="stagingTreatment"' in page
+    assert 'id="maskEraserBtn"' in page
+    assert "/api/real-estate-studio/photos/virtual-staging" in script
+    assert "staging-compare" in styles
