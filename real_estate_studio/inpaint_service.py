@@ -2,7 +2,7 @@ from __future__ import annotations
 import io, uuid
 from pathlib import Path
 from typing import Any
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
 from .comfyui_client import ComfyUIClient
 from .inpaint_workflow import build_inpaint_workflow
 from .virtual_staging import NEGATIVE_PROMPT
@@ -42,6 +42,8 @@ class RealEstateInpaintService:
         comfy_mask = Image.new("RGBA", image.size, (255, 255, 255, 255))
         comfy_mask.putalpha(alpha)
         original_size = image.size
+        original_image = image.copy()
+        composite_mask = painted.filter(ImageFilter.GaussianBlur(radius=max(2, round(min(image.size) * 0.003))))
         scale = min(1.0, self.MAX_SIDE / max(image.size))
         if scale < 1:
             target = (max(64, int(image.width * scale) // 8 * 8), max(64, int(image.height * scale) // 8 * 8))
@@ -62,9 +64,10 @@ class RealEstateInpaintService:
         except (UnidentifiedImageError, OSError) as error:
             raise RuntimeError("ComfyUI خروجی تصویر معتبری تولید نکرد.") from error
         if output.size != original_size: output = output.resize(original_size, Image.Resampling.LANCZOS)
+        output = Image.composite(output, original_image, composite_mask)
         prefix = "staging" if payload.get("mode") == "virtual_staging" else "inpaint"
-        filename = f"{prefix}-{uuid.uuid4().hex[:12]}.jpg"
-        output.save(self.output_dir / filename, "JPEG", quality=94, optimize=True)
+        filename = f"{prefix}-{uuid.uuid4().hex[:12]}.png"
+        output.save(self.output_dir / filename, "PNG", optimize=True)
         return {"filename": filename, "url": f"/api/real-estate-studio/files/{filename}",
                 "width": output.width, "height": output.height, "image_mode": "virtual_staging" if prefix == "staging" else "ai_inpaint",
                 "label": "دکوراسیون پیشنهادی هوش مصنوعی" if prefix == "staging" else "بازسازی هوش مصنوعی",
