@@ -60,9 +60,11 @@ class RealEstateInpaintService:
         except (UnidentifiedImageError, OSError) as error:
             raise RuntimeError("ComfyUI خروجی تصویر معتبری تولید نکرد.") from error
         if output.size != original_size: output = output.resize(original_size, Image.Resampling.LANCZOS)
-        filename = f"inpaint-{uuid.uuid4().hex[:12]}.jpg"
+        prefix = "staging" if payload.get("mode") == "virtual_staging" else "inpaint"
+        filename = f"{prefix}-{uuid.uuid4().hex[:12]}.jpg"
         output.save(self.output_dir / filename, "JPEG", quality=94, optimize=True)
         return {"filename": filename, "url": f"/api/real-estate-studio/files/{filename}",
-                "width": output.width, "height": output.height, "image_mode": "ai_inpaint",
+                "width": output.width, "height": output.height, "image_mode": "virtual_staging" if prefix == "staging" else "ai_inpaint",
+                "label": "دکوراسیون پیشنهادی هوش مصنوعی" if prefix == "staging" else "بازسازی هوش مصنوعی",
                 "disclosure": "این تصویر با هوش مصنوعی در ناحیه انتخاب‌شده بازسازی شده است؛ نتیجه را پیش از انتشار بررسی و به‌عنوان ویرایش هوش مصنوعی معرفی کنید.",
                 "review_required": True, "processing_max_side": self.MAX_SIDE}
