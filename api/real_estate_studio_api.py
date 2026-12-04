@@ -67,7 +67,8 @@ def create_real_estate_studio_blueprint(runtime: RealEstateStudioRuntime | None 
             return jsonify({"error": "عکس و ماسک ناحیه چیدمان هر دو الزامی هستند."}), 400
         try:
             prompt = build_staging_prompt(request.form.get("scene", "living_room"),
-                request.form.get("style", "modern"), request.form.get("details", ""))
+                request.form.get("style", "modern"), request.form.get("details", ""),
+                request.form.get("treatment", "furnish"))
             result = studio.create_virtual_staging(uploaded.read(12 * 1024 * 1024 + 1),
                 mask.read(12 * 1024 * 1024 + 1), prompt, request.form.get("strength", "0.78"))
             return jsonify(result), 202
@@ -82,7 +83,7 @@ def create_real_estate_studio_blueprint(runtime: RealEstateStudioRuntime | None 
     @api.get("/files/<filename>")
     def get_file(filename: str):
         valid_prefix = filename.startswith(("poster-", "concept-", "edited-", "inpaint-", "staging-"))
-        if not valid_prefix or not filename.endswith(".jpg") or "/" in filename or "\\\\" in filename:
+        if not valid_prefix or not filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) or "/" in filename or "\\\\" in filename:
             return jsonify({"error": "نام فایل معتبر نیست."}), 400
         return send_from_directory(Path(studio.service.output_dir), filename, as_attachment=False)
     return api
