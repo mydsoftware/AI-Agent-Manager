@@ -18,6 +18,9 @@ class FakeClient:
     def health(self):
         return {"available": True, "base_url": "http://127.0.0.1:8188"}
 
+    def upload_image(self, raw, filename, image_type="input"):
+        return filename
+
     def queue_prompt(self, workflow):
         self.workflow = workflow
         return "fake-prompt"
@@ -191,4 +194,32 @@ def test_concept_api_returns_gallery_and_finalizes_selected_image(tmp_path):
     finalized = client.post("/api/real-estate-studio/posters/from-concept", json={**payload, "candidate_id": chosen})
     assert finalized.status_code == 201
     assert finalized.get_json()["selected_candidate"] == chosen
+    studio.shutdown()
+
+
+def test_virtual_staging_api_returns_labeled_png(tmp_path):
+    client, studio, fake = make_app(tmp_path)
+    source = io.BytesIO()
+    Image.new("RGB", (64, 64), (90, 100, 110)).save(source, "PNG")
+    mask = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    from PIL import ImageDraw
+    ImageDraw.Draw(mask).rectangle((12, 12, 50, 50), fill=(255, 0, 0, 255))
+    mask_bytes = io.BytesIO()
+    mask.save(mask_bytes, "PNG")
+    response = client.post("/api/real-estate-studio/photos/virtual-staging", data={
+        "image": (io.BytesIO(source.getvalue()), "room.png"),
+        "mask": (io.BytesIO(mask_bytes.getvalue()), "mask.png"),
+        "scene": "living_room", "style": "modern", "treatment": "wall_color",
+        "details": "warm beige", "strength": "0.78",
+    }, content_type="multipart/form-data")
+    assert response.status_code == 202
+    job = wait_job(client, response.get_json()["job_id"])
+    assert job["status"] == "completed"
+    assert job["result"]["image_mode"] == "virtual_staging"
+    assert job["result"]["label"] == "دکوراسیون پیشنهادی هوش مصنوعی"
+    assert job["result"]["filename"].endswith(".png")
+    image_response = client.get(job["result"]["url"])
+    assert image_response.status_code == 200
+    assert image_response.data[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
+    assert "Recolor" in fake.workflow["6"]["inputs"]["text"]
     studio.shutdown()
