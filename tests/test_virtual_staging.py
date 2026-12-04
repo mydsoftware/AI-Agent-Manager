@@ -6,7 +6,7 @@ from real_estate_studio.virtual_staging import build_staging_prompt, NEGATIVE_PR
 def test_staging_prompt_supports_all_presets(scene, style):
     prompt = build_staging_prompt(scene, style)
     assert "Preserve all architecture" in prompt
-    assert "Only create furnishings" in prompt
+    assert "Only edit the user-painted mask" in prompt
     assert "perspective" in prompt.lower()
 
 def test_staging_prompt_includes_user_details():
