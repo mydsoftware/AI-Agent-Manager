@@ -23,8 +23,9 @@ class RealEstateInpaintService:
         if not isinstance(mask_raw, bytes) or not mask_raw or len(mask_raw) > self.MAX_BYTES:
             raise PhotoEditValidationError("ماسک معتبر ارسال نشده یا حجم آن بیش از حد مجاز است.")
         prompt = str(payload.get("prompt", "")).strip()
-        if not prompt or len(prompt) > 500:
-            raise PhotoEditValidationError("توضیح جایگزین باید بین ۱ تا ۵۰۰ نویسه باشد.")
+        prompt_limit = 1800 if payload.get("mode") == "virtual_staging" else 500
+        if not prompt or len(prompt) > prompt_limit:
+            raise PhotoEditValidationError(f"توضیح بازسازی باید بین ۱ تا {prompt_limit} نویسه باشد.")
         try:
             with Image.open(io.BytesIO(raw)) as source:
                 if source.format not in {"JPEG", "PNG", "WEBP"}: raise PhotoEditValidationError("فرمت عکس معتبر نیست.")
