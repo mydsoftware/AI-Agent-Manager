@@ -220,6 +220,6 @@ def test_virtual_staging_api_returns_labeled_png(tmp_path):
     assert job["result"]["filename"].endswith(".png")
     image_response = client.get(job["result"]["url"])
     assert image_response.status_code == 200
-    assert image_response.data[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
+    assert image_response.data[:8] == b"\x89PNG\r\n\x1a\n"
     assert "Recolor" in fake.workflow["6"]["inputs"]["text"]
     studio.shutdown()
