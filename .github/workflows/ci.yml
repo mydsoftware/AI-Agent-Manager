@@ -27,5 +27,8 @@ jobs:
       - name: نصب Chromium برای Playwright
         run: python -m playwright install --with-deps chromium
 
+      - name: بررسی نحو JavaScript داشبورد
+        run: node --check dashboard/static/app.js
+
       - name: اجرای همه آزمون‌ها
         run: pytest -q
