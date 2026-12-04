@@ -5,6 +5,7 @@ from typing import Any
 from PIL import Image, ImageOps, UnidentifiedImageError
 from .comfyui_client import ComfyUIClient
 from .inpaint_workflow import build_inpaint_workflow
+from .virtual_staging import NEGATIVE_PROMPT
 from .photo_editor import PhotoEditValidationError
 
 class RealEstateInpaintService:
@@ -53,7 +54,8 @@ class RealEstateInpaintService:
         try: denoise = float(payload.get("strength", 0.82))
         except (TypeError, ValueError) as error: raise PhotoEditValidationError("شدت بازسازی معتبر نیست.") from error
         if not 0.45 <= denoise <= 0.95: raise PhotoEditValidationError("شدت بازسازی باید بین ۰٫۴۵ تا ۰٫۹۵ باشد.")
-        prompt_id = self.client.queue_prompt(build_inpaint_workflow(image_name, mask_name, prompt, denoise=denoise))
+        negative = NEGATIVE_PROMPT if payload.get("mode") == "virtual_staging" else "blurry, distorted geometry, extra windows, changed architecture"
+        prompt_id = self.client.queue_prompt(build_inpaint_workflow(image_name, mask_name, prompt, negative_prompt=negative, denoise=denoise))
         result_bytes, _ = self.client.wait_for_image(prompt_id)
         try:
             with Image.open(io.BytesIO(result_bytes)) as result: output = result.convert("RGB")
