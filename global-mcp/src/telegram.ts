@@ -93,7 +93,7 @@ async function dispatch(env: TelegramAgentEnv, repo: string, branch: string, req
     }}),
   });
 }
-async function newProject(env: TelegramAgentEnv, chatId: string, raw: string): Promise<void> {
+async function newProject(env: TelegramAgentEnv, chatId: string, raw: string, updateId: number): Promise<void> {
   const input = raw.replace(/^\s*\/new(?:@\w+)?\s*/i, "").trim();
   if (!input) {
     await send(env, chatId, "ساخت پروژه:\n/new نام-مخزن | شرح کامل پروژه\n\nیا فقط شرح پروژه را ارسال کن تا نام خودکار ساخته شود.");
@@ -103,7 +103,7 @@ async function newProject(env: TelegramAgentEnv, chatId: string, raw: string): P
   const explicitName = split >= 0 ? input.slice(0, split).trim() : "";
   const request = (split >= 0 ? input.slice(split + 1) : input).trim();
   if (!request) throw new Error("شرح پروژه خالی است.");
-  const name = (explicitName ? slug(explicitName) : "ai-project") + "-" + Date.now().toString(36);
+  const name = (explicitName ? slug(explicitName) : "ai-project") + "-" + String(updateId).slice(-8);
   const created = await github(env, "/user/repos", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -176,7 +176,7 @@ async function stop(env: TelegramAgentEnv, chatId: string, input: string): Promi
   }, null, 2) + "\n", String(metadata.default_branch || "main"), "توقف اجرای عامل");
   await send(env, chatId, "اجرای فعال پروژه متوقف شد:\nhttps://github.com/" + repo);
 }
-async function message(env: TelegramAgentEnv, data: Json): Promise<void> {
+async function message(env: TelegramAgentEnv, data: Json, updateId: number): Promise<void> {
   const chatId = String(data.chat?.id ?? "");
   if (!chatId || chatId !== String(env.TELEGRAM_ALLOWED_CHAT_ID || "")) return;
   const text = String(data.text || "").trim();
@@ -191,7 +191,7 @@ async function message(env: TelegramAgentEnv, data: Json): Promise<void> {
   } else if (/^\/stop(?:@\w+)?\s+/i.test(text)) {
     await stop(env, chatId, text.replace(/^\/stop(?:@\w+)?\s+/i, ""));
   } else if (/^\/new(?:@\w+)?(?:\s|$)/i.test(text)) {
-    await newProject(env, chatId, text);
+    await newProject(env, chatId, text, updateId);
   } else if (text.startsWith("/")) {
     await send(env, chatId, "دستور ناشناخته است. /help را بفرست.");
   } else {
@@ -208,7 +208,7 @@ export async function handleTelegramWebhook(request: Request, env: TelegramAgent
   let update: Json;
   try { update = await request.json() as Json; } catch { return response({ ok: false, error: "invalid_json" }, 400); }
   try {
-    if (update.message) await message(env, update.message);
+    if (update.message) await message(env, update.message, Number(update.update_id || 0));
   } catch (error) {
     const chatId = String(update.message?.chat?.id ?? "");
     if (chatId && chatId === String(env.TELEGRAM_ALLOWED_CHAT_ID)) {
