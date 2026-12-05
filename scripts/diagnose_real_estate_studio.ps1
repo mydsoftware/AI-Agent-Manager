@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Continue"
 
-Write-Host "\`n=== Real Estate AI Studio - Local Diagnostics ===" -ForegroundColor Cyan
+Write-Host "`n=== Real Estate AI Studio - Local Diagnostics ===" -ForegroundColor Cyan
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $ComfyUrl = if ($env:COMFYUI_BASE_URL) { $env:COMFYUI_BASE_URL.TrimEnd("/") } else { "http://127.0.0.1:8188" }
 $ManagerUrl = if ($env:MANAGER_BASE_URL) { $env:MANAGER_BASE_URL.TrimEnd("/") } else { "http://127.0.0.1:8000" }
@@ -14,7 +14,7 @@ function Write-Check([string]$Name, [bool]$Ok, [string]$Detail) {
     Write-Host ("[{0}] {1}: {2}" -f $state, $Name, $Detail) -ForegroundColor $color
 }
 
-Write-Host "\`n[1/6] Python"
+Write-Host "`n[1/6] Python"
 $pythonOk = $false
 if ($Python -and (Test-Path $Python)) {
     $version = & $Python --version 2>&1
@@ -24,7 +24,7 @@ if ($Python -and (Test-Path $Python)) {
     Write-Check "Python executable" $false "Python پیدا نشد؛ Python 3.10 تا 3.12 یا محیط .venv را نصب/فعال کنید."
 }
 
-Write-Host "\`n[2/6] وابستگی‌های پایتون"
+Write-Host "`n[2/6] وابستگی‌های پایتون"
 if ($pythonOk) {
     $probe = @'
 import importlib.util, json
@@ -42,7 +42,7 @@ print(json.dumps({m: importlib.util.find_spec(m) is not None for m in mods}, ens
     }
 }
 
-Write-Host "\`n[3/6] کارت گرافیک NVIDIA"
+Write-Host "`n[3/6] کارت گرافیک NVIDIA"
 $nvidia = Get-Command nvidia-smi -ErrorAction SilentlyContinue
 if ($nvidia) {
     $gpu = & nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>&1
@@ -65,7 +65,7 @@ except Exception as e:
     & $Python -c $cudaProbe
 }
 
-Write-Host "\`n[4/6] نصب ComfyUI و checkpointها"
+Write-Host "`n[4/6] نصب ComfyUI و checkpointها"
 if ($ComfyDir) {
     $main = Join-Path $ComfyDir "main.py"
     Write-Check "مسیر ComfyUI" (Test-Path $main) "$ComfyDir"
@@ -81,7 +81,7 @@ if ($ComfyDir) {
     Write-Check "COMFYUI_DIR" $false "متغیر محیطی تنظیم نشده است؛ مثال: D:\AI\cumfyui"
 }
 
-Write-Host "\`n[5/6] سرویس ComfyUI"
+Write-Host "`n[5/6] سرویس ComfyUI"
 try {
     $stats = Invoke-RestMethod -Uri "$ComfyUrl/system_stats" -TimeoutSec 5
     Write-Check "ComfyUI API" $true "$ComfyUrl/system_stats پاسخ می‌دهد."
@@ -94,7 +94,7 @@ try {
     Write-Check "ComfyUI API" $false "$ComfyUrl در دسترس نیست؛ ComfyUI را اجرا کنید."
 }
 
-Write-Host "\`n[6/6] سرویس AI Agent Manager"
+Write-Host "`n[6/6] سرویس AI Agent Manager"
 try {
     $response = Invoke-WebRequest -Uri "$ManagerUrl/" -TimeoutSec 5 -UseBasicParsing
     Write-Check "Manager HTTP" ($response.StatusCode -ge 200 -and $response.StatusCode -lt 500) "$ManagerUrl (HTTP $($response.StatusCode))"
@@ -102,4 +102,4 @@ try {
     Write-Check "Manager HTTP" $false "$ManagerUrl در دسترس نیست؛ اگر اجرا نشده، طبیعی است."
 }
 
-Write-Host "\`nتشخیص تمام شد. موارد CHECK را پیش از تولید تصویر برطرف کنید." -ForegroundColor Cyan
+Write-Host "`nتشخیص تمام شد. موارد CHECK را پیش از تولید تصویر برطرف کنید." -ForegroundColor Cyan
