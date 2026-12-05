@@ -91,9 +91,12 @@ jobs:
 
 
       - name: ثبت Webhook ربات تلگرام
-        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_WEBHOOK_SECRET != '' && secrets.TELEGRAM_ALLOWED_CHAT_ID != '' }}
         run: |
           set -euo pipefail
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_WEBHOOK_SECRET" ] || [ -z "$TELEGRAM_ALLOWED_CHAT_ID" ]; then
+            echo "Telegram secrets not configured; webhook setup skipped."
+            exit 0
+          fi
           response=$(curl -fsS -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
             --data-urlencode "url=$TELEGRAM_WEBHOOK_URL" \
             --data-urlencode "secret_token=$TELEGRAM_WEBHOOK_SECRET" \
