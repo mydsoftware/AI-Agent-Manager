@@ -1,0 +1,31 @@
+name: اعتبارسنجی Global MCP و تلگرام
+
+on:
+  pull_request:
+    paths:
+      - "global-mcp/**"
+      - ".github/workflows/validate-global-mcp.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: global-mcp
+    steps:
+      - name: دریافت پروژه
+        uses: actions/checkout@v4
+      - name: آماده‌سازی Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: global-mcp/package-lock.json
+      - name: نصب وابستگی‌ها
+        run: npm install
+      - name: بررسی TypeScript
+        run: npx tsc --noEmit --allowJs false --target ES2022 --module NodeNext --moduleResolution NodeNext src/index.ts
