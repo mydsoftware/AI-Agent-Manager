@@ -195,7 +195,7 @@ async function message(env: TelegramAgentEnv, data: Json, updateId: number): Pro
   } else if (text.startsWith("/")) {
     await send(env, chatId, "دستور ناشناخته است. /help را بفرست.");
   } else {
-    await newProject(env, chatId, text);
+    await newProject(env, chatId, text, updateId);
   }
 }
 export async function handleTelegramWebhook(request: Request, env: TelegramAgentEnv): Promise<Response> {
