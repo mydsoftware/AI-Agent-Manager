@@ -23,8 +23,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: global-mcp/package-lock.json
       - name: نصب وابستگی‌ها
         run: npm install
       - name: بررسی TypeScript
