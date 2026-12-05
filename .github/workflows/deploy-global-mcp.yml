@@ -12,6 +12,7 @@ permissions:
 
 env:
   GLOBAL_MCP_URL: https://ai-agent-manager-global-mcp.yusefimohammad.workers.dev
+  TELEGRAM_WEBHOOK_URL: https://ai-agent-manager-global-mcp.yusefimohammad.workers.dev/telegram/webhook
 
 jobs:
   deploy:
@@ -39,6 +40,9 @@ jobs:
         env:
           MCP_ACCESS_TOKEN: ${{ secrets.MCP_ACCESS_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+          TELEGRAM_ALLOWED_CHAT_ID: ${{ secrets.TELEGRAM_ALLOWED_CHAT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
@@ -46,16 +50,25 @@ jobs:
           test -n "$GH_PAT" || { echo "GH_PAT تنظیم نشده است." >&2; exit 1; }
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "CLOUDFLARE_API_TOKEN تنظیم نشده است." >&2; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "CLOUDFLARE_ACCOUNT_ID تنظیم نشده است." >&2; exit 1; }
+          test -n "$TELEGRAM_BOT_TOKEN" || { echo "TELEGRAM_BOT_TOKEN تنظیم نشده است." >&2; exit 1; }
+          test -n "$TELEGRAM_WEBHOOK_SECRET" || { echo "TELEGRAM_WEBHOOK_SECRET تنظیم نشده است." >&2; exit 1; }
+          test -n "$TELEGRAM_ALLOWED_CHAT_ID" || { echo "TELEGRAM_ALLOWED_CHAT_ID تنظیم نشده است." >&2; exit 1; }
 
       - name: تنظیم Secretهای Worker
         run: |
           printf '%s' "$MCP_ACCESS_TOKEN" | npx wrangler secret put MCP_ACCESS_TOKEN
           printf '%s' "$GITHUB_TOKEN" | npx wrangler secret put GITHUB_TOKEN
+          printf '%s' "$TELEGRAM_BOT_TOKEN" | npx wrangler secret put TELEGRAM_BOT_TOKEN
+          printf '%s' "$TELEGRAM_WEBHOOK_SECRET" | npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
+          printf '%s' "$TELEGRAM_ALLOWED_CHAT_ID" | npx wrangler secret put TELEGRAM_ALLOWED_CHAT_ID
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           MCP_ACCESS_TOKEN: ${{ secrets.MCP_ACCESS_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+          TELEGRAM_ALLOWED_CHAT_ID: ${{ secrets.TELEGRAM_ALLOWED_CHAT_ID }}
 
       - name: Deploy
         run: npx wrangler deploy
@@ -78,3 +91,16 @@ jobs:
           done
           echo "Health check failed after 5 attempts." >&2
           exit 1
+
+
+      - name: ثبت Webhook ربات تلگرام
+        run: |
+          set -euo pipefail
+          response=$(curl -fsS -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+            --data-urlencode "url=$TELEGRAM_WEBHOOK_URL" \
+            --data-urlencode "secret_token=$TELEGRAM_WEBHOOK_SECRET" \
+            --data-urlencode 'allowed_updates=["message"]')
+          echo "$response" | python -c 'import json,sys; data=json.load(sys.stdin); print("Telegram webhook:", data.get("description", "ثبت شد")); sys.exit(0 if data.get("ok") else 1)'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
