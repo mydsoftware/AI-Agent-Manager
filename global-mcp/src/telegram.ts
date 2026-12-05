@@ -206,7 +206,7 @@ export async function handleTelegramWebhook(request: Request, env: TelegramAgent
     return response({ ok: false, error: "service_not_configured" }, 503);
   }
   let update: Json;
-  try { update = await request.json<Json>(); } catch { return response({ ok: false, error: "invalid_json" }, 400); }
+  try { update = await request.json() as Json; } catch { return response({ ok: false, error: "invalid_json" }, 400); }
   try {
     if (update.message) await message(env, update.message);
   } catch (error) {
