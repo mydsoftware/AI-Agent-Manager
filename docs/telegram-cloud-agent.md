@@ -34,10 +34,13 @@ https://aistudio.google.com/apikey
 - mydsoftware/GitHub-Autonomous-Agent
 
 مجوزهای لازم:
-- Contents: Read and write
-- Actions: Read and write
+- Repository access: All repositories (برای دسترسی به مخزن‌های پروژه‌ای که بعداً ساخته می‌شوند)
+- Repository permissions: Contents = Read and write
+- Repository permissions: Actions = Read and write
+- Repository permissions: Repository creation = Read and write (برای POST /user/repos)
 - Metadata: Read
-- دسترسی ساخت مخزن عمومی برای حساب مالک
+
+اگر گزینه Repository creation در رابط توکن موجود نبود، Administration = Read and write جایگزین آن است. این مجوز فقط برای ساخت مخزن لازم است.
 
 ## Secrets مخزن AI-Agent-Manager
 در Settings → Secrets and variables → Actions:
