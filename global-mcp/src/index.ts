@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 
-interface Env { GITHUB_TOKEN: string; MCP_ACCESS_TOKEN: string; GITHUB_OWNER: string; AUTONOMOUS_AGENT_REPO: string; }
+interface Env { GITHUB_TOKEN: string; MCP_ACCESS_TOKEN: string; GITHUB_OWNER: string; AUTONOMOUS_AGENT_REPO: string; TELEGRAM_BOT_TOKEN: string; TELEGRAM_WEBHOOK_SECRET: string; TELEGRAM_ALLOWED_CHAT_ID: string; }
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const api = async (env: Env, path: string, init: RequestInit = {}) => { const response = await fetch(`https://api.github.com${path}`, { ...init, headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${env.GITHUB_TOKEN}`, "X-GitHub-Api-Version": "2026-03-10", "User-Agent": "AI-Agent-Manager-Global-MCP", ...(init.headers || {}) } }); const text = await response.text(); let data: any = text; try { data = JSON.parse(text); } catch {} if (!response.ok) throw new Error(`GitHub API ${response.status}: ${text}`); return data; };
 function authorized(request: Request, env: Env) { return (request.headers.get("authorization") || "") === `Bearer ${env.MCP_ACCESS_TOKEN}`; }
